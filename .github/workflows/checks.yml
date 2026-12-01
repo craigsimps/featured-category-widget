@@ -26,8 +26,14 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          tools: composer, wp-cli
+          tools: composer
           coverage: none
+      - name: Install WP-CLI with download retries
+        run: |
+          curl --fail --location --retry 5 --retry-all-errors --output /tmp/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp
+          sudo mv /tmp/wp /usr/local/bin/wp
+          wp --info
       - run: composer install --no-interaction --prefer-dist
       - run: composer lint
       - run: php -l featured-category-widget.php && node --check assets/admin/featured-category-widget.js
