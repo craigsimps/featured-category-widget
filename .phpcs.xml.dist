@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="Featured Category Widget">
+  <file>featured-category-widget.php</file>
+  <arg name="extensions" value="php"/>
+  <!-- Preserve the existing public entry point and single-file layout in this safety patch. -->
+  <rule ref="WordPress">
+    <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+    <exclude name="Universal.Files.SeparateFunctionsFromOO"/>
+  </rule>
+  <rule ref="PHPCompatibilityWP"/>
+  <config name="testVersion" value="8.1-"/>
+</ruleset>
