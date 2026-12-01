@@ -1,0 +1,12 @@
+{
+  "name": "craigsimps/featured-category-widget",
+  "description": "Development checks for Featured Category Widget",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require-dev": {
+    "wp-coding-standards/wpcs": "^3.3",
+    "phpcompatibility/phpcompatibility-wp": "^2.1"
+  },
+  "config": { "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true } },
+  "scripts": { "lint": "phpcs", "test": "wp eval-file tests/integration.php" }
+}

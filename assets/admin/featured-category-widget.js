@@ -49,12 +49,13 @@
         get_terms($(this));
     });
 
-    get_terms = function (element) {
+    function get_terms(element) {
         var selected_taxonomy = $(element).val();
         var term_select = $(element).parent().parent().find('.fc-term-selection');
 
         var data = {
-            'action': 'get_terms',
+            'action': 'featured_category_widget_get_terms',
+            'nonce': featuredCategoryWidget.nonce,
             'taxonomy': selected_taxonomy
         };
 

@@ -1,0 +1,53 @@
+name: Safety release checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {php: '8.1', wordpress: '6.0'}
+          - {php: '8.1', wordpress: '7.1.5'}
+          - {php: '8.4', wordpress: '7.1.5'}
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+      - name: Install WP-CLI with download retries
+        run: |
+          curl --fail --location --retry 5 --retry-all-errors --output /tmp/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp
+          sudo mv /tmp/wp /usr/local/bin/wp
+          wp --info
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer lint
+      - run: php -l featured-category-widget.php && node --check assets/admin/featured-category-widget.js
+      - name: Install disposable WordPress and run regressions
+        run: |
+          wp core download --version=${{ matrix.wordpress }} --path=/tmp/fcw-wordpress
+          wp config create --path=/tmp/fcw-wordpress --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp core install --path=/tmp/fcw-wordpress --url=http://localhost --title=Regression --admin_user=regression --admin_password=disposable-local-test --admin_email=regression@example.test --skip-email
+          wp eval-file "$GITHUB_WORKSPACE/tests/integration.php" --path=/tmp/fcw-wordpress
+      - name: Check the distributable with Plugin Check
+        if: matrix.wordpress == '7.1.5'
+        run: |
+          mkdir -p /tmp/featured-category-widget
+          cp featured-category-widget.php readme.txt README.md /tmp/featured-category-widget/
+          cp -R assets languages /tmp/featured-category-widget/
+          wp plugin install plugin-check --activate --path=/tmp/fcw-wordpress
+          wp plugin check /tmp/featured-category-widget --slug=featured-category-widget --path=/tmp/fcw-wordpress
